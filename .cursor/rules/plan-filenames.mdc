@@ -1,0 +1,6 @@
+---
+description: Convention for naming plan files
+globs: .cursor/plans/*.md
+alwaysApply: false
+---
+- When saving plans use the following convention for filenames: `<YYYYmmdd-HHmmss>-<descriptive-name>.plan.md`
