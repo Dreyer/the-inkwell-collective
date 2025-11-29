@@ -68,7 +68,8 @@ def main():
             "draft": "",
             "critique": None,
             "revision_count": 0,
-            "status": "start"
+            "status": "start",
+            "past_learnings": []
         }
 
         # Invoke the graph
@@ -77,7 +78,7 @@ def main():
         final_state = app.invoke(initial_state)
 
         # 5. Display Result
-        if final_state.get("status") == "approved":
+        if final_state.get("status") == "published":
             console.print("\n" + "="*50 + "\n")
             console.print(Panel(
                 final_state["draft"],
@@ -85,6 +86,10 @@ def main():
                 subtitle="Approved by Editor",
                 border_style="green"
             ))
+
+            if final_state.get("published_path"):
+                console.print(f"\n[bold green]File saved to:[/bold green] {final_state['published_path']}")
+
             console.print(f"\n[dim]Process completed in {final_state['revision_count']} revision(s).[/dim]")
         else:
             console.print("[yellow]Workflow finished without final approval.[/yellow]")

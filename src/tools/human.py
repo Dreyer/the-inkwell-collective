@@ -42,3 +42,23 @@ def confirm_handoff(content: str, agent_name: str = "Researcher") -> bool:
     # LEARN: Confirm.ask returns a boolean, simplifying conditional logic
     return Confirm.ask(f"Do you approve this {agent_name} output?")
 
+def review_with_feedback(content: str, agent_name: str = "Researcher") -> dict:
+    """
+    Displays content to the user and asks for approval or feedback.
+
+    Args:
+        content (str): The content to review.
+        agent_name (str): The name of the requesting agent.
+
+    Returns:
+        dict: {"approved": bool, "feedback": str | None}
+    """
+    console.print(Panel(content, title=f"{agent_name} Output Review", border_style="cyan"))
+
+    approved = Confirm.ask(f"Do you approve this {agent_name} output?")
+
+    if approved:
+        return {"approved": True, "feedback": None}
+    else:
+        feedback = Prompt.ask(f"[bold yellow]Please provide feedback for the {agent_name}:[/bold yellow]")
+        return {"approved": False, "feedback": feedback}

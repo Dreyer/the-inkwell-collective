@@ -19,6 +19,7 @@ AGENT_COLORS = {
     "Researcher": "cyan",
     "Writer": "yellow",
     "Editor": "magenta",
+    "Publisher": "green",
     "System": "white"
 }
 

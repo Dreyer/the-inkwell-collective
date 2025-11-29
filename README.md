@@ -9,6 +9,7 @@ This project demonstrates how multiple AI agents—a **Researcher**, a **Writer*
 - **Multi-Agent Collaboration**: Three specialized agents working in a directed graph.
 - **Human-in-the-Loop**: You (the human) approve the research direction before writing begins.
 - **Iterative Refinement**: The Editor reviews drafts and requests revisions from the Writer.
+- **Agent Memory**: Agents "learn" from feedback over time, persisting lessons to JSON files to improve future performance.
 - **Rich Terminal UI**: Beautiful, color-coded output for real-time visibility into agent actions.
 - **Web Research**: Integrated with Perplexity API for up-to-date information (with graceful fallback).
 
@@ -31,7 +32,9 @@ This project demonstrates how multiple AI agents—a **Researcher**, a **Writer*
 
 4. **Run the Newsroom**:
    ```bash
-   poetry run python main.py "The Future of Space Travel"
+   poetry run newsroom
+   # OR
+   poetry run newsroom "The Future of Space Travel"
    ```
 
 ## 📚 Documentation

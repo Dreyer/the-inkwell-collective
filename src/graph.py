@@ -10,40 +10,43 @@ from src.state import AgentState
 from src.agents.researcher import researcher_node
 from src.agents.writer import writer_node
 from src.agents.editor import editor_node
-from src.tools.human import confirm_handoff
+from src.agents.publisher import publisher_node
+from src.tools.human import confirm_handoff, review_with_feedback
 from src.utils.logger import print_handoff
 
-def should_continue_from_researcher(state: AgentState):
+def human_review_node(state: AgentState) -> AgentState:
     """
-    Conditional edge logic for Researcher -> Writer.
-    Uses human input to validate the research brief.
+    Node for human review of the research brief.
     """
-    # This function is called AFTER the researcher node finishes.
-    # We can perform the human validation here or in the node.
-    # For cleaner graph logic, doing it here allows us to route back.
-
     brief = state["research_brief"]
-    approved = confirm_handoff(brief, "Researcher")
+    result = review_with_feedback(brief, "Researcher")
 
-    if approved:
-        print_handoff("Researcher", "Writer")
-        return "writer"
+    if result["approved"]:
+        return {"research_feedback": None}
     else:
-        # In a real app, we'd capture feedback here to pass back.
-        # For now, we just route back to researcher.
+        return {"research_feedback": result["feedback"]}
+
+def should_continue_from_human_review(state: AgentState):
+    """
+    Conditional edge logic for Human Review -> Writer OR Researcher.
+    """
+    if state.get("research_feedback"):
         print_handoff("Human", "Researcher")
         return "researcher"
+    else:
+        print_handoff("Researcher", "Writer")
+        return "writer"
 
 def should_continue_from_editor(state: AgentState):
     """
     Conditional edge logic for Editor.
-    Routes either to END (approved) or back to Writer (revision).
+    Routes either to Publisher (approved) or back to Writer (revision).
     """
     status = state["status"]
 
     if status == "approved":
         print_handoff("Editor", "Publisher")
-        return END
+        return "publisher"
     else:
         print_handoff("Editor", "Writer")
         return "writer"
@@ -56,16 +59,21 @@ def create_graph():
 
     # 1. Register Nodes
     workflow.add_node("researcher", researcher_node)
+    workflow.add_node("human_review", human_review_node)
     workflow.add_node("writer", writer_node)
     workflow.add_node("editor", editor_node)
+    workflow.add_node("publisher", publisher_node)
 
     # 2. Define Edges
     workflow.set_entry_point("researcher")
 
-    # Researcher -> (Human Check) -> Writer OR Researcher
+    # Researcher -> Human Review
+    workflow.add_edge("researcher", "human_review")
+
+    # Human Review -> Writer OR Researcher
     workflow.add_conditional_edges(
-        "researcher",
-        should_continue_from_researcher,
+        "human_review",
+        should_continue_from_human_review,
         {
             "writer": "writer",
             "researcher": "researcher"
@@ -75,16 +83,18 @@ def create_graph():
     # Writer -> Editor
     workflow.add_edge("writer", "editor")
 
-    # Editor -> (Logic Check) -> END OR Writer
+    # Editor -> (Logic Check) -> Publisher OR Writer
     workflow.add_conditional_edges(
         "editor",
         should_continue_from_editor,
         {
-            END: END,
+            "publisher": "publisher",
             "writer": "writer"
         }
     )
 
+    # Publisher -> END
+    workflow.add_edge("publisher", END)
+
     # 3. Compile
     return workflow.compile()
-

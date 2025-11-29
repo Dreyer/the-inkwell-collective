@@ -38,3 +38,4 @@ venv.bak/
 # Project
 .DS_Store
 
+data/

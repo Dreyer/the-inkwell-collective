@@ -25,10 +25,14 @@ def researcher_node(state: AgentState) -> AgentState:
     print_agent_step("Researcher", "Analyzing topic and gathering facts...")
 
     topic = state["topic"]
+    research_feedback = state.get("research_feedback")
 
     # 1. Ask human for specific angle if we haven't already (checking research_notes length as a proxy)
     # In a real app, you might have a specific flag for "requirements_gathered"
-    if not state.get("research_notes"):
+    if research_feedback:
+         # User rejected previous brief - adjust based on feedback
+         search_query = f"{topic} {research_feedback}"
+    elif not state.get("research_notes"):
         print_thinking("Researcher", "I need to know what angle to take.")
         angle = ask_human(f"I'm researching '{topic}'. Is there a specific angle you want me to focus on?")
         search_query = f"{topic} focused on {angle}" if angle else topic
@@ -39,7 +43,7 @@ def researcher_node(state: AgentState) -> AgentState:
         search_query = topic
 
     # 2. Perform Search
-    print_thinking("Researcher", f"Searching for: {search_query}")
+    print_agent_step("Researcher", "Running Perplexity Search", content=f"**Query:** `{search_query}`")
     results = search_perplexity(search_query)
 
     # 3. Compile Brief using LLM
@@ -60,6 +64,9 @@ def researcher_node(state: AgentState) -> AgentState:
     The brief should be clear and concise.
     """
 
+    if research_feedback:
+        prompt += f"\n\nIMPORTANT: You have received the following feedback on a previous draft. Please address it:\n{research_feedback}"
+
     response = llm.invoke([HumanMessage(content=prompt)])
     brief = response.content
 
@@ -70,4 +77,3 @@ def researcher_node(state: AgentState) -> AgentState:
         "research_brief": brief,
         "status": "researched"
     }
-

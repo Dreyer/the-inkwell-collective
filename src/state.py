@@ -24,6 +24,9 @@ class AgentState(TypedDict):
     research_brief: str
     draft: str
     critique: Optional[str]
+    research_feedback: Optional[str]
     revision_count: int
     status: str
+    published_path: Optional[str]
+    past_learnings: List[str]
 

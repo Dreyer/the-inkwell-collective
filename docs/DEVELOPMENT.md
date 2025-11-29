@@ -40,7 +40,14 @@ PERPLEXITY_API_KEY=pplx-your-key-here
 
 ## Running Locally
 
-Run the application via Poetry:
+Run the application via the configured script:
+```bash
+poetry run newsroom
+# OR with a topic
+poetry run newsroom "The Future of AI"
+```
+
+Or via Python directly:
 ```bash
 poetry run python main.py
 ```
@@ -48,7 +55,7 @@ poetry run python main.py
 Or spawn a shell:
 ```bash
 poetry shell
-python main.py
+newsroom
 ```
 
 ## Code Structure
